@@ -1,0 +1,25 @@
+services:
+  library_db:
+    image: postgres:14
+    container_name: postgres_library_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: library_db
+    restart: unless-stopped
+    ports:
+      - 5433:5432
+    volumes:
+      - postgres_library_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_library_data:
+
+networks:
+  library_network:
+    driver: bridge

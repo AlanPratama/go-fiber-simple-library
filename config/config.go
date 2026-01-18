@@ -1,0 +1,54 @@
+package config
+
+import (
+	"fmt"
+
+	"github.com/spf13/viper"
+)
+
+type App struct {
+	AppPort string `json:"app_port"`
+	AppEnv  string `json:"app_env"`
+}
+
+type SqlDB struct {
+	Host           string `json:"host"`
+	Port           string `json:"port"`
+	User           string `json:"user"`
+	Password       string `json:"password"`
+	DBName         string `json:"db_name"`
+	DBMaxOpenConns int    `json:"db_max_open_conns"`
+	DBMaxIdleConns int    `json:"db_max_idle_conns"`
+}
+
+type Config struct {
+	App   App   `json:"app"`
+	SqlDB SqlDB `json:"sql_db"`
+}
+
+func NewConfig() *Config {
+	viper.SetConfigName(".env")
+	viper.SetConfigType("env")
+	viper.AddConfigPath(".")
+	viper.AutomaticEnv()
+
+	if err := viper.ReadInConfig(); err != nil {
+		fmt.Printf("Warning: .env file not found: %v\n", err)
+	}
+
+	return &Config{
+		App: App{
+			AppPort: viper.GetString("APP_PORT"),
+			AppEnv:  viper.GetString("APP_ENV"),
+		},
+		SqlDB: SqlDB{
+			Host:           viper.GetString("DATABASE_HOST"),
+			Port:           viper.GetString("DATABASE_PORT"),
+			User:           viper.GetString("DATABASE_USER"),
+			Password:       viper.GetString("DATABASE_PASSWORD"),
+			DBName:         viper.GetString("DATABASE_NAME"),
+			DBMaxOpenConns: viper.GetInt("DATABASE_MAX_OPEN_CONNECTION"),
+			DBMaxIdleConns: viper.GetInt("DATABASE_MAX_IDLE_CONNECTION"),
+		},
+	}
+}
